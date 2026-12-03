@@ -75,6 +75,8 @@ jobs:
             echo "缺少 CNB_TOKEN，跳过 CNB 同步"
             exit 0
           fi
+          # 浅克隆无法证明快进，推送前补全历史
+          git fetch --unshallow origin || true
           git push "https://cnb:${CNB_TOKEN}@cnb.cool/${CNB_REPO}" HEAD:main
 
   compact:
