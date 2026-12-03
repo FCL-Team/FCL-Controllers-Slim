@@ -8,9 +8,6 @@ on:
 permissions:
   contents: write
 
-env:
-  CNB_REPO: fcl-mirror/FCL-Controllers
-
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -37,15 +34,7 @@ jobs:
             echo "内容无变化"
             exit 0
           fi
-          git commit -m "sync: 控制器快照 $(date -u +%Y-%m-%d)"
-          git push --force origin HEAD:main
-
-      - name: 同步到 CNB
-        env:
-          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
-        run: |
-          if [ -z "$CNB_TOKEN" ]; then
-            echo "未配置 CNB_TOKEN，跳过 CNB 同步"
-            exit 0
-          fi
-          git push --force "https://cnb:${CNB_TOKEN}@cnb.cool/${CNB_REPO}" HEAD:main
+          # 用无父提交重建快照，历史始终只有一次提交
+          TREE=$(git write-tree)
+          COMMIT=$(git commit-tree "$TREE" -m "sync: 控制器快照 $(date -u +%Y-%m-%d)")
+          git push --force origin "$COMMIT:main"

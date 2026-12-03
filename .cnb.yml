@@ -1,0 +1,11 @@
+main:
+  "crontab: 0 4 * * *":
+    - name: 从 GitHub 同步瘦身快照
+      docker:
+        image: alpine/git:latest
+      stages:
+        - name: 拉取并强制推送
+          script: |
+            git clone --depth=1 https://github.com/FCL-Team/FCL-Controllers-Slim.git /tmp/slim
+            cd /tmp/slim
+            git push --force "https://cnb:${CNB_TOKEN}@cnb.cool/fcl-mirror/FCL-Controllers" HEAD:main
