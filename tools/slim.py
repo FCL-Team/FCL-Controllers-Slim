@@ -78,6 +78,7 @@ def main() -> None:
 
     src_root = Path(args.src).resolve()
     dst_root = Path(args.dst).resolve()
+    dst_root.mkdir(parents=True, exist_ok=True)
 
     for name in ROOT_JSON:
         (dst_root / name).unlink(missing_ok=True)
