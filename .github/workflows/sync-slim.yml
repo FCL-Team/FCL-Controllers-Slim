@@ -1,0 +1,49 @@
+name: 同步瘦身快照
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 拉取源仓库
+        run: git clone --depth=1 https://github.com/FCL-Team/FCL-Controllers.git /tmp/src
+
+      - name: 安装依赖
+        run: pip install pillow
+
+      - name: 生成瘦身快照
+        run: python3 tools/slim.py --src /tmp/src --dst .
+
+      - name: 提交并强制推送
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "内容无变化"
+            exit 0
+          fi
+          git commit -m "sync: 控制器快照 $(date -u +%Y-%m-%d)"
+          git push --force origin HEAD:main
+
+      - name: 同步到 CNB
+        env:
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+          CNB_REPO: ${{ secrets.CNB_REPO }}
+        run: |
+          if [ -z "$CNB_TOKEN" ] || [ -z "$CNB_REPO" ]; then
+            echo "未配置 CNB_TOKEN/CNB_REPO，跳过 CNB 同步"
+            exit 0
+          fi
+          git push --force "https://cnb:${CNB_TOKEN}@cnb.cool/${CNB_REPO}" HEAD:main
