@@ -1,5 +1,5 @@
 main:
-  "crontab: 0 4 * * *":
+  "crontab: 0 12 * * *":
     - name: 从 GitHub 同步瘦身快照
       docker:
         image: alpine/git:latest
