@@ -26,9 +26,9 @@ tools/slim.py             从源仓库生成瘦身快照的转换脚本
 
 ## 同步
 
-`.github/workflows/sync-slim.yml` 每天从 `FCL-Team/FCL-Controllers` 拉取最新快照，重建本仓库（单次提交 force push），并同步到 CNB 镜像仓库：
+同步由本仓库的 GitHub Actions 完成，不需要手动操作：
 
-- GitHub：`https://raw.githubusercontent.com/FCL-Team/FCL-Controllers-Slim/main/`
-- CNB：`https://cnb.cool/fcl-mirror/FCL-Controllers/-/git/raw/main/`
+- 每 15 分钟检查 `FCL-Team/FCL-Controllers` 的最新提交（记录在 `.source-commit`），有更新时拉取快照、转换并**增量提交**到本仓库，同时推送到 CNB 镜像；
+- 每月 1 日把历史压缩为单提交快照（force push），避免历史文件累积。
 
-如需立即更新，可在 Actions 页面手动触发 `同步瘦身快照`。
+源仓库更新 → 本仓库与 CNB 镜像自动跟进；需要立即同步时可在 Actions 页面手动触发 `同步瘦身快照`。
